@@ -1,0 +1,1035 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Free Image Converter Online (SVG, PNG, JPG, WEBP) – PixelShift</title>
+
+<meta name="description" content="Convert images online for free. SVG to PNG, JPG, WEBP instantly in your browser. No upload, 100% secure.">
+
+<meta name="keywords" content="image converter, svg to png, jpg converter, webp converter, free image tool">
+
+<meta name="robots" content="index, follow">
+<meta name="author" content="PixelShift">
+
+<!-- Open Graph -->
+<meta property="og:title" content="PixelShift – Free Image Converter">
+<meta property="og:description" content="Convert images instantly in your browser. No upload required.">
+<meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #080C14;
+    --surface: #0E1420;
+    --surface2: #151C2E;
+    --border: #1E2A42;
+    --accent: #4F9EFF;
+    --accent2: #7B6FFF;
+    --accent3: #FF6B6B;
+    --text: #E8EEF8;
+    --muted: #5A6A85;
+    --success: #3ECFA0;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 500px;
+    background: radial-gradient(ellipse, rgba(79,158,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header {
+    padding: 32px 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo-text span { color: var(--accent); }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid rgba(79,158,255,0.3);
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(79,158,255,0.06);
+    letter-spacing: 0.5px;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 20px 0 40px;
+  }
+
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 400;
+    font-family: var(--mono);
+    letter-spacing: 0.2px;
+  }
+
+  /* Drop Zone */
+  .drop-zone {
+    border: 1.5px dashed var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    padding: 52px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .drop-zone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(79,158,255,0.05) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(79,158,255,0.04);
+  }
+
+  .drop-zone:hover::before, .drop-zone.drag-over::before { opacity: 1; }
+
+  .drop-icon {
+    width: 64px; height: 64px;
+    margin: 0 auto 18px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    transition: transform 0.2s;
+  }
+
+  .drop-zone:hover .drop-icon { transform: translateY(-3px); }
+
+  .drop-title {
+    font-size: 18px; font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .drop-sub {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .browse-btn {
+    display: inline-block;
+    padding: 10px 24px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+
+  .browse-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  .formats-row {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 6px; margin-top: 20px;
+  }
+
+  .fmt-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* Preview + Controls Panel */
+  .panel {
+    display: none;
+    margin-top: 24px;
+    gap: 20px;
+  }
+
+  .panel.visible { display: grid; grid-template-columns: 1fr 1fr; }
+
+  @media (max-width: 620px) {
+    .panel.visible { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .card-body { padding: 18px; }
+
+  /* Preview */
+  .preview-box {
+    width: 100%;
+    aspect-ratio: 4/3;
+    background: var(--surface2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .preview-box img, .preview-box svg {
+    max-width: 100%; max-height: 100%;
+    object-fit: contain;
+  }
+
+  .file-info {
+    margin-top: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+
+  .file-info span { display: flex; justify-content: space-between; }
+  .file-info b { color: var(--text); font-weight: 500; }
+
+  /* Controls */
+  .ctrl-group { margin-bottom: 18px; }
+
+  .ctrl-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .format-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .fmt-btn {
+    padding: 9px 6px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  .fmt-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(79,158,255,0.06); }
+
+  .fmt-btn.active {
+    border-color: var(--accent);
+    background: rgba(79,158,255,0.12);
+    color: var(--accent);
+  }
+
+  /* Quality slider */
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    outline: none;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  .slider-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    min-width: 36px;
+    text-align: right;
+  }
+
+  /* Scale input */
+  .scale-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .scale-btn {
+    padding: 7px 14px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .scale-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .scale-btn.active { border-color: var(--accent2); color: var(--accent2); background: rgba(123,111,255,0.1); }
+
+  /* Convert button */
+  .convert-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    margin-top: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .convert-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .convert-btn:active { transform: translateY(0); }
+  .convert-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .convert-btn .btn-inner {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  /* Output area */
+  .output-area {
+    display: none;
+    margin-top: 20px;
+  }
+
+  .output-area.visible { display: block; }
+
+  .output-card {
+    background: var(--surface);
+    border: 1px solid var(--success);
+    border-radius: 14px;
+    overflow: hidden;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .output-header {
+    padding: 14px 18px;
+    background: rgba(62,207,160,0.06);
+    border-bottom: 1px solid rgba(62,207,160,0.2);
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .success-dot {
+    width: 8px; height: 8px;
+    background: var(--success);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--success);
+  }
+
+  .output-title {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--success);
+    letter-spacing: 0.5px;
+    flex: 1;
+  }
+
+  .output-body {
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: center;
+  }
+
+  @media (max-width: 500px) {
+    .output-body { grid-template-columns: 1fr; }
+  }
+
+  .output-preview {
+    width: 100%;
+    max-height: 200px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: var(--surface2);
+    display: block;
+  }
+
+  .output-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex; flex-direction: column; gap: 5px;
+  }
+
+  .output-meta b { color: var(--text); display: block; font-size: 13px; margin-bottom: 4px; }
+
+  .download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 20px;
+    background: var(--success);
+    color: #0A1628;
+    border-radius: 8px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.2s, transform 0.15s;
+    margin-top: 10px;
+    white-space: nowrap;
+  }
+
+  .download-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  /* Progress bar */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 12px;
+    display: none;
+  }
+
+  .progress-bar.visible { display: block; }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  /* Reset button */
+  .reset-row {
+    text-align: center;
+    margin-top: 16px;
+  }
+
+  .reset-link {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    transition: color 0.2s;
+  }
+
+  .reset-link:hover { color: var(--accent3); }
+
+  /* Footer */
+  footer {
+    margin-top: 60px;
+    padding: 28px 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  footer span { color: var(--accent); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 100;
+    max-width: 300px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.error { border-color: var(--accent3); }
+  .toast.success { border-color: var(--success); }
+
+  /* Hidden file input */
+  #fileInput { display: none; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <div class="logo-text">Pixel<span>Shift</span></div>
+    </div>
+    <div class="badge">v1.0 · Client-Side</div>
+  </header>
+
+  <div class="hero">
+    <h1>Convert Any Image<br/>to <em>Any Format</em></h1>
+    <p>SVG · PNG · JPEG · WEBP · BMP · ICO — 100% in your browser. No uploads.</p>
+  </div>
+
+  <!-- Drop Zone -->
+  <div class="drop-zone" id="dropZone">
+    <div class="drop-icon">🖼️</div>
+    <div class="drop-title">Drop your image here</div>
+    <div class="drop-sub">or click to browse files</div>
+    <div class="browse-btn" id="browseBtn">Choose File</div>
+    <div class="formats-row">
+      <span class="fmt-tag">SVG</span>
+      <span class="fmt-tag">PNG</span>
+      <span class="fmt-tag">JPEG</span>
+      <span class="fmt-tag">WEBP</span>
+      <span class="fmt-tag">BMP</span>
+      <span class="fmt-tag">GIF</span>
+      <span class="fmt-tag">ICO</span>
+    </div>
+  </div>
+  <input type="file" id="fileInput" accept="image/*,.svg"/>
+
+  <!-- Panel: Preview + Controls -->
+  <div class="panel" id="panel">
+
+    <!-- Preview Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Source</span>
+        <span class="fmt-tag" id="srcFmtBadge">—</span>
+      </div>
+      <div class="card-body">
+        <div class="preview-box" id="previewBox"></div>
+        <div class="file-info" id="fileInfo"></div>
+      </div>
+    </div>
+
+    <!-- Controls Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Output Settings</span>
+      </div>
+      <div class="card-body">
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">Target Format</span>
+          <div class="format-grid" id="formatGrid">
+            <button class="fmt-btn" data-fmt="image/png" data-ext="png">PNG</button>
+            <button class="fmt-btn active" data-fmt="image/jpeg" data-ext="jpg">JPEG</button>
+            <button class="fmt-btn" data-fmt="image/webp" data-ext="webp">WEBP</button>
+            <button class="fmt-btn" data-fmt="image/bmp" data-ext="bmp">BMP</button>
+            <button class="fmt-btn" data-fmt="image/gif" data-ext="gif">GIF</button>
+            <button class="fmt-btn" data-fmt="ico" data-ext="ico">ICO</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group" id="qualityGroup">
+          <span class="ctrl-label">Quality</span>
+          <div class="slider-row">
+            <input type="range" id="qualitySlider" min="10" max="100" value="92" step="1"/>
+            <span class="slider-val" id="qualityVal">92%</span>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">Scale</span>
+          <div class="scale-row" id="scaleRow">
+            <button class="scale-btn active" data-scale="1">1×</button>
+            <button class="scale-btn" data-scale="2">2×</button>
+            <button class="scale-btn" data-scale="0.5">0.5×</button>
+            <button class="scale-btn" data-scale="0.25">0.25×</button>
+          </div>
+        </div>
+
+        <div class="progress-bar" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <button class="convert-btn" id="convertBtn">
+          <span class="btn-inner">⚡ Convert Now</span>
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Output -->
+  <div class="output-area" id="outputArea">
+    <div class="output-card">
+      <div class="output-header">
+        <div class="success-dot"></div>
+        <span class="output-title">Conversion complete — ready to download</span>
+      </div>
+      <div class="output-body">
+        <img class="output-preview" id="outputPreview" src="" alt="Output preview"/>
+        <div class="output-meta">
+          <b id="outputName">output.jpg</b>
+          <span id="outputDims">— × —</span>
+          <span id="outputSize">— KB</span>
+          <button class="download-btn" id="downloadBtn">⬇ Download</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reset-row" id="resetRow" style="display:none;">
+    <button class="reset-link" id="resetBtn">✕ Convert another image</button>
+  </div>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>PixelShift</span> — All conversions happen locally in your browser. No data is sent to any server.
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  const browseBtn = document.getElementById('browseBtn');
+  const panel = document.getElementById('panel');
+  const previewBox = document.getElementById('previewBox');
+  const fileInfo = document.getElementById('fileInfo');
+  const srcFmtBadge = document.getElementById('srcFmtBadge');
+  const formatGrid = document.getElementById('formatGrid');
+  const qualitySlider = document.getElementById('qualitySlider');
+  const qualityVal = document.getElementById('qualityVal');
+  const qualityGroup = document.getElementById('qualityGroup');
+  const scaleRow = document.getElementById('scaleRow');
+  const convertBtn = document.getElementById('convertBtn');
+  const outputArea = document.getElementById('outputArea');
+  const outputPreview = document.getElementById('outputPreview');
+  const outputName = document.getElementById('outputName');
+  const outputDims = document.getElementById('outputDims');
+  const outputSize = document.getElementById('outputSize');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const resetRow = document.getElementById('resetRow');
+  const progressBar = document.getElementById('progressBar');
+  const progressFill = document.getElementById('progressFill');
+  const toast = document.getElementById('toast');
+
+  let currentFile = null;
+  let selectedFormat = 'image/jpeg';
+  let selectedExt = 'jpg';
+  let selectedScale = 1;
+  let outputDataURL = null;
+
+  // Toast
+  function showToast(msg, type = 'info') {
+    toast.textContent = msg;
+    toast.className = 'toast ' + type + ' show';
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  // Format buttons
+  formatGrid.querySelectorAll('.fmt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      formatGrid.querySelectorAll('.fmt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedFormat = btn.dataset.fmt;
+      selectedExt = btn.dataset.ext;
+      qualityGroup.style.display = (selectedFormat === 'image/jpeg' || selectedFormat === 'image/webp') ? 'block' : 'none';
+      outputArea.classList.remove('visible');
+      resetRow.style.display = 'none';
+    });
+  });
+
+  // Scale buttons
+  scaleRow.querySelectorAll('.scale-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      scaleRow.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedScale = parseFloat(btn.dataset.scale);
+    });
+  });
+
+  // Quality slider
+  qualitySlider.addEventListener('input', () => {
+    qualityVal.textContent = qualitySlider.value + '%';
+  });
+
+  // File input
+  browseBtn.addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+  dropZone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', e => { if (e.target.files[0]) loadFile(e.target.files[0]); });
+
+  // Drag & drop
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/') || (file && file.name.endsWith('.svg'))) {
+      loadFile(file);
+    } else {
+      showToast('Please drop a valid image file', 'error');
+    }
+  });
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1048576).toFixed(2) + ' MB';
+  }
+
+  function loadFile(file) {
+    currentFile = file;
+    outputArea.classList.remove('visible');
+    resetRow.style.display = 'none';
+
+    const ext = file.name.split('.').pop().toUpperCase();
+    srcFmtBadge.textContent = ext;
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      const src = e.target.result;
+      previewBox.innerHTML = '';
+
+      if (file.name.endsWith('.svg') || file.type === 'image/svg+xml') {
+        const img = document.createElement('img');
+        img.src = src;
+        img.style.maxWidth = '100%'; img.style.maxHeight = '100%';
+        previewBox.appendChild(img);
+
+        fileInfo.innerHTML = `
+          <span><span>Name</span><b>${file.name}</b></span>
+          <span><span>Size</span><b>${formatBytes(file.size)}</b></span>
+          <span><span>Type</span><b>SVG Vector</b></span>
+        `;
+      } else {
+        const img = new Image();
+        img.onload = () => {
+          fileInfo.innerHTML = `
+            <span><span>Name</span><b>${file.name}</b></span>
+            <span><span>Dimensions</span><b>${img.naturalWidth} × ${img.naturalHeight}px</b></span>
+            <span><span>Size</span><b>${formatBytes(file.size)}</b></span>
+          `;
+        };
+        img.src = src;
+        img.style.maxWidth = '100%'; img.style.maxHeight = '100%';
+        previewBox.appendChild(img);
+      }
+
+      panel.classList.add('visible');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Convert
+  convertBtn.addEventListener('click', () => {
+    if (!currentFile) return;
+    convertBtn.disabled = true;
+    progressBar.classList.add('visible');
+    progressFill.style.width = '0%';
+
+    setTimeout(() => { progressFill.style.width = '40%'; }, 50);
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      const src = e.target.result;
+
+      if (currentFile.name.endsWith('.svg') || currentFile.type === 'image/svg+xml') {
+        convertSVG(src);
+      } else {
+        const img = new Image();
+        img.onload = () => convertImage(img);
+        img.onerror = () => { showToast('Failed to load image', 'error'); resetConvertBtn(); };
+        img.src = src;
+      }
+    };
+    reader.readAsDataURL(currentFile);
+  });
+
+  function convertSVG(svgDataURL) {
+    progressFill.style.width = '55%';
+
+    // Decode the SVG text to extract viewBox / width / height for crisp rendering
+    const base64 = svgDataURL.split(',')[1];
+    let svgText;
+    try {
+      svgText = decodeURIComponent(escape(atob(base64)));
+    } catch(e) {
+      svgText = atob(base64);
+    }
+
+    // Parse intrinsic dimensions from SVG
+    const parser = new DOMParser();
+    const svgDoc = parser.parseFromString(svgText, 'image/svg+xml');
+    const svgEl = svgDoc.querySelector('svg');
+
+    let svgW = 0, svgH = 0;
+
+    // Try viewBox first (most reliable)
+    const vb = svgEl && svgEl.getAttribute('viewBox');
+    if (vb) {
+      const parts = vb.trim().split(/[\s,]+/);
+      svgW = parseFloat(parts[2]) || 0;
+      svgH = parseFloat(parts[3]) || 0;
+    }
+
+    // Fall back to width/height attributes
+    if (!svgW || !svgH) {
+      const wa = svgEl && svgEl.getAttribute('width');
+      const ha = svgEl && svgEl.getAttribute('height');
+      svgW = parseFloat(wa) || 0;
+      svgH = parseFloat(ha) || 0;
+    }
+
+    // If still unknown, use a sensible default
+    if (!svgW || !svgH) { svgW = 1200; svgH = 600; }
+
+    // Render SVG at 3× for sharpness, then scale canvas down via CSS if needed
+    const DPI_MULT = 3;
+    const renderW = Math.round(svgW * DPI_MULT * selectedScale);
+    const renderH = Math.round(svgH * DPI_MULT * selectedScale);
+
+    // Inject explicit width/height into SVG so browser renders at full res
+    svgEl.setAttribute('width', renderW);
+    svgEl.setAttribute('height', renderH);
+
+    const serialized = new XMLSerializer().serializeToString(svgDoc);
+    const blob = new Blob([serialized], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+
+    const img = new Image();
+    img.onload = () => {
+      convertImage(img, svgW, svgH);
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      showToast('SVG render error', 'error');
+      resetConvertBtn();
+    };
+    img.src = url;
+  }
+
+  function convertImage(img, originalW, originalH) {
+    progressFill.style.width = '80%';
+
+    // Use passed original dims (for SVG) or natural dims (for raster)
+    const baseW = originalW || img.naturalWidth || 512;
+    const baseH = originalH || img.naturalHeight || 512;
+
+    // For SVG we already baked 3× into the img; for raster apply scale normally
+    const isSVG = (currentFile.name.endsWith('.svg') || currentFile.type === 'image/svg+xml');
+    const DPI_MULT = isSVG ? 3 : 1;
+
+    const scale = selectedScale;
+    const w = Math.round(baseW * scale * DPI_MULT) || 512;
+    const h = Math.round(baseH * scale * DPI_MULT) || 512;
+
+    const canvas = document.createElement('canvas');
+
+    if (selectedFormat === 'ico') {
+      canvas.width = 256; canvas.height = 256;
+    } else {
+      canvas.width = w; canvas.height = h;
+    }
+
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    if (selectedFormat === 'image/jpeg') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    progressFill.style.width = '95%';
+
+    let quality = parseInt(qualitySlider.value) / 100;
+    let mimeType = selectedFormat === 'ico' ? 'image/png' : selectedFormat;
+    let useQuality = (mimeType === 'image/jpeg' || mimeType === 'image/webp');
+
+    let dataURL;
+    try {
+      dataURL = useQuality ? canvas.toDataURL(mimeType, quality) : canvas.toDataURL(mimeType);
+    } catch(err) {
+      dataURL = canvas.toDataURL('image/png');
+    }
+
+    outputDataURL = dataURL;
+    const outFilename = currentFile.name.replace(/\.[^/.]+$/, '') + '.' + selectedExt;
+
+    outputPreview.src = dataURL;
+    outputName.textContent = outFilename;
+    const isSVGFile = (currentFile.name.endsWith('.svg') || currentFile.type === 'image/svg+xml');
+    const dispW = isSVGFile ? Math.round(canvas.width / 3) : canvas.width;
+    const dispH = isSVGFile ? Math.round(canvas.height / 3) : canvas.height;
+    outputDims.textContent = dispW + ' × ' + dispH + 'px (3× crisp render)';
+
+    // Estimate size
+    const base64 = dataURL.split(',')[1];
+    const sizeBytes = Math.round(base64.length * 0.75);
+    outputSize.textContent = formatBytes(sizeBytes);
+
+    downloadBtn.onclick = () => {
+      const a = document.createElement('a');
+      a.href = dataURL;
+      a.download = outFilename;
+      a.click();
+    };
+
+    progressFill.style.width = '100%';
+    setTimeout(() => {
+      progressBar.classList.remove('visible');
+      progressFill.style.width = '0%';
+      outputArea.classList.add('visible');
+      resetRow.style.display = 'block';
+      outputArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      resetConvertBtn();
+      showToast('Converted successfully!', 'success');
+    }, 300);
+  }
+
+  function resetConvertBtn() {
+    convertBtn.disabled = false;
+  }
+
+  resetBtn.addEventListener('click', () => {
+    currentFile = null;
+    panel.classList.remove('visible');
+    outputArea.classList.remove('visible');
+    resetRow.style.display = 'none';
+    previewBox.innerHTML = '';
+    fileInfo.innerHTML = '';
+    fileInput.value = '';
+    progressBar.classList.remove('visible');
+    progressFill.style.width = '0%';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
